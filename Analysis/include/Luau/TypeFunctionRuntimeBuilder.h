@@ -33,10 +33,12 @@ struct TypeFunctionRuntimeBuilderState
     }
 };
 
-TypeFunctionTypeId serialize(TypeId ty, TypeFunctionRuntimeBuilderState* state);
-TypeFunctionTypePackId serialize(TypePackId tp, TypeFunctionRuntimeBuilderState* state);
+// clip with LuauTypeFunctionSerializerFreeRuntime
+TypeFunctionTypeId serialize_DEPRECATED(TypeId ty, TypeFunctionRuntimeBuilderState* state);
+TypeFunctionTypePackId serialize_DEPRECATED(TypePackId tp, TypeFunctionRuntimeBuilderState* state);
 
-TypeId deserialize(TypeFunctionTypeId ty, TypeFunctionRuntimeBuilderState* state);
-TypePackId deserialize(TypeFunctionTypePackId tp, TypeFunctionRuntimeBuilderState* state);
+// clip with LuauTypeFunctionSerializerFreeRuntime
+TypeId deserialize_DEPRECATED(TypeFunctionTypeId ty, TypeFunctionRuntimeBuilderState* state);
+TypePackId deserialize_DEPRECATED(TypeFunctionTypePackId tp, TypeFunctionRuntimeBuilderState* state);
 
 } // namespace Luau

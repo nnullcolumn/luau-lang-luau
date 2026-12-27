@@ -257,11 +257,11 @@ void TypeFunctionRuntime::prepareState()
 
     lua_setthreaddata(L, this);
 
-    setTypeFunctionEnvironment(L);
+    setTypeFunctionEnvironment_DEPRECATED(L);
 
-    registerTypeUserData(L);
+    registerTypeUserData_DEPRECATED(L);
 
-    registerTypesLibrary(L);
+    registerTypesLibrary_DEPRECATED(L);
 
     luaL_sandbox(L);
     luaL_sandboxthread(L);
@@ -349,24 +349,24 @@ std::optional<TypeFunctionError> checkResultForError(lua_State* L, const char* t
     }
 }
 
-TypeFunctionRuntime* getTypeFunctionRuntime(lua_State* L)
+TypeFunctionRuntime* getTypeFunctionRuntime_DEPRECATED(lua_State* L)
 {
     return static_cast<TypeFunctionRuntime*>(lua_getthreaddata(lua_mainthread(L)));
 }
 
-TypeFunctionType* allocateTypeFunctionType(lua_State* L, TypeFunctionTypeVariant type)
+TypeFunctionType* allocateTypeFunctionType_DEPRECATED(lua_State* L, TypeFunctionTypeVariant type)
 {
-    auto ctx = getTypeFunctionRuntime(L);
+    auto ctx = getTypeFunctionRuntime_DEPRECATED(L);
     return ctx->typeArena.allocate(std::move(type));
 }
 
-TypeFunctionTypePackVar* allocateTypeFunctionTypePack(lua_State* L, TypeFunctionTypePackVariant type)
+TypeFunctionTypePackVar* allocateTypeFunctionTypePack_DEPRECATED(lua_State* L, TypeFunctionTypePackVariant type)
 {
-    auto ctx = getTypeFunctionRuntime(L);
+    auto ctx = getTypeFunctionRuntime_DEPRECATED(L);
     return ctx->typePackArena.allocate(std::move(type));
 }
 
-void pushType(lua_State* L, TypeFunctionTypeId type)
+void pushType_DEPRECATED(lua_State* L, TypeFunctionTypeId type)
 {
     luaL_checkstack(L, 2, "allocating type");
 
@@ -375,13 +375,13 @@ void pushType(lua_State* L, TypeFunctionTypeId type)
 }
 
 // Pushes a new type userdata onto the stack
-void allocTypeUserData(lua_State* L, TypeFunctionTypeVariant type, bool frozen)
+void allocTypeUserData_DEPRECATED(lua_State* L, TypeFunctionTypeVariant type, bool frozen)
 {
     luaL_checkstack(L, 2, "allocating type");
 
     // allocate a new type userdata
     TypeFunctionTypeId* ptr = static_cast<TypeFunctionTypeId*>(lua_newuserdatataggedwithmetatable(L, sizeof(TypeFunctionTypeId), kTypeUserdataTag));
-    *ptr = allocateTypeFunctionType(L, std::move(type));
+    *ptr = allocateTypeFunctionType_DEPRECATED(L, std::move(type));
     const_cast<TypeFunctionType*>(*ptr)->frozen = frozen;
 }
 
@@ -390,22 +390,22 @@ void deallocTypeUserData(lua_State* L, void* data)
     // only non-owning pointers into an arena is stored
 }
 
-bool isTypeUserData(lua_State* L, int idx)
+bool isTypeUserData_DEPRECATED(lua_State* L, int idx)
 {
     return lua_touserdatatagged(L, idx, kTypeUserdataTag) != nullptr;
 }
 
-TypeFunctionTypeId getTypeUserData(lua_State* L, int idx)
+TypeFunctionTypeId getTypeUserData_DEPRECATED(lua_State* L, int idx)
 {
     return *static_cast<TypeFunctionTypeId*>(luaL_checkudatatagged(L, idx, kTypeUserdataTag));
 }
 
-std::optional<TypeFunctionTypeId> optionalTypeUserData(lua_State* L, int idx)
+std::optional<TypeFunctionTypeId> optionalTypeUserData_DEPRECATED(lua_State* L, int idx)
 {
     if (lua_isnoneornil(L, idx))
         return std::nullopt;
     else
-        return getTypeUserData(L, idx);
+        return getTypeUserData_DEPRECATED(L, idx);
 }
 
 // returns a string tag of TypeFunctionTypeId
@@ -454,7 +454,7 @@ static std::string getTag(lua_State* L, TypeFunctionTypeId ty)
 // Returns the type instance representing unknown
 static int createUnknown(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionUnknownType{});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionUnknownType{});
 
     return 1;
 }
@@ -463,7 +463,7 @@ static int createUnknown(lua_State* L)
 // Returns the type instance representing never
 static int createNever(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionNeverType{});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionNeverType{});
 
     return 1;
 }
@@ -472,7 +472,7 @@ static int createNever(lua_State* L)
 // Returns the type instance representing any
 static int createAny(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionAnyType{});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionAnyType{});
 
     return 1;
 }
@@ -481,7 +481,7 @@ static int createAny(lua_State* L)
 // Returns the type instance representing boolean
 static int createBoolean(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Boolean});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Boolean});
 
     return 1;
 }
@@ -490,7 +490,7 @@ static int createBoolean(lua_State* L)
 // Returns the type instance representing number
 static int createNumber(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Number});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Number});
 
     return 1;
 }
@@ -499,7 +499,7 @@ static int createNumber(lua_State* L)
 // Returns the type instance representing string
 static int createString(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::String});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::String});
 
     return 1;
 }
@@ -507,7 +507,7 @@ static int createString(lua_State* L)
 // Luau: `type.thread`
 static int createThread(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Thread});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Thread});
 
     return 1;
 }
@@ -515,7 +515,7 @@ static int createThread(lua_State* L)
 // Luau: `type.buffer`
 static int createBuffer(lua_State* L)
 {
-    allocTypeUserData(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Buffer});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType{TypeFunctionPrimitiveType::Buffer});
 
     return 1;
 }
@@ -527,7 +527,7 @@ static int createSingleton(lua_State* L)
     if (lua_isboolean(L, 1)) // Create boolean singleton
     {
         bool value = luaL_checkboolean(L, 1);
-        allocTypeUserData(L, TypeFunctionSingletonType{TypeFunctionBooleanSingleton{value}});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionSingletonType{TypeFunctionBooleanSingleton{value}});
 
         return 1;
     }
@@ -536,14 +536,14 @@ static int createSingleton(lua_State* L)
     if (lua_type(L, 1) == LUA_TSTRING) // Create string singleton
     {
         const char* value = luaL_checkstring(L, 1);
-        allocTypeUserData(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{value}});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{value}});
 
         return 1;
     }
 
     if (lua_isnil(L, 1))
     {
-        allocTypeUserData(L, TypeFunctionPrimitiveType(TypeFunctionPrimitiveType::NilType));
+        allocTypeUserData_DEPRECATED(L, TypeFunctionPrimitiveType(TypeFunctionPrimitiveType::NilType));
 
         return 1;
     }
@@ -561,7 +561,7 @@ static int createGeneric(lua_State* L)
     if (strlen(name) == 0)
         luaL_error(L, "types.generic: generic name cannot be empty");
 
-    allocTypeUserData(L, TypeFunctionGenericType{/* isNamed */ true, isPack, name});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionGenericType{/* isNamed */ true, isPack, name});
     return 1;
 }
 
@@ -573,7 +573,7 @@ static int getSingletonValue(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.value: expected 1 argument, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tfpt = get<TypeFunctionPrimitiveType>(self))
     {
         if (tfpt->type != TypeFunctionPrimitiveType::NilType)
@@ -612,7 +612,7 @@ static int createOptional(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "types.optional: expected 1 argument, but got %d", argumentCount);
 
-    TypeFunctionTypeId argument = getTypeUserData(L, 1);
+    TypeFunctionTypeId argument = getTypeUserData_DEPRECATED(L, 1);
 
     std::vector<TypeFunctionTypeId> components;
 
@@ -625,9 +625,9 @@ static int createOptional(lua_State* L)
     else
         components.emplace_back(argument);
 
-    components.emplace_back(allocateTypeFunctionType(L, TypeFunctionPrimitiveType(TypeFunctionPrimitiveType::NilType)));
+    components.emplace_back(allocateTypeFunctionType_DEPRECATED(L, TypeFunctionPrimitiveType(TypeFunctionPrimitiveType::NilType)));
 
-    allocTypeUserData(L, TypeFunctionUnionType{std::move(components)});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionUnionType{std::move(components)});
 
     return 1;
 }
@@ -644,7 +644,7 @@ static int createUnion(lua_State* L)
 
     for (int i = 1; i <= argSize; i++)
     {
-        TypeFunctionTypeId component = getTypeUserData(L, i);
+        TypeFunctionTypeId component = getTypeUserData_DEPRECATED(L, i);
 
         if (auto unionComponent = get<TypeFunctionUnionType>(component))
             components.insert(components.end(), unionComponent->components.begin(), unionComponent->components.end());
@@ -655,11 +655,11 @@ static int createUnion(lua_State* L)
     }
 
     if (components.size() == 0)
-        allocTypeUserData(L, TypeFunctionNeverType{});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionNeverType{});
     else if (components.size() == 1)
-        pushType(L, components[0]);
+        pushType_DEPRECATED(L, components[0]);
     else
-        allocTypeUserData(L, TypeFunctionUnionType{std::move(components)});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionUnionType{std::move(components)});
 
     return 1;
 }
@@ -676,7 +676,7 @@ static int createIntersection(lua_State* L)
 
     for (int i = 1; i <= argSize; i++)
     {
-        TypeFunctionTypeId component = getTypeUserData(L, i);
+        TypeFunctionTypeId component = getTypeUserData_DEPRECATED(L, i);
 
         if (auto intersectionComponent = get<TypeFunctionIntersectionType>(component))
             components.insert(components.end(), intersectionComponent->components.begin(), intersectionComponent->components.end());
@@ -687,11 +687,11 @@ static int createIntersection(lua_State* L)
     }
 
     if (components.size() == 0)
-        allocTypeUserData(L, TypeFunctionUnknownType{});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionUnknownType{});
     else if (components.size() == 1)
-        pushType(L, components[0]);
+        pushType_DEPRECATED(L, components[0]);
     else
-        allocTypeUserData(L, TypeFunctionIntersectionType{std::move(components)});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionIntersectionType{std::move(components)});
 
     return 1;
 }
@@ -704,7 +704,7 @@ static int getComponents(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.components: expected 1 argument, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfut = get<TypeFunctionUnionType>(self);
     if (tfut)
     {
@@ -714,7 +714,7 @@ static int getComponents(lua_State* L)
         for (int i = 0; i < argSize; i++)
         {
             TypeFunctionTypeId component = tfut->components[i];
-            allocTypeUserData(L, component->type);
+            allocTypeUserData_DEPRECATED(L, component->type);
             lua_rawseti(L, -2, i + 1); // Luau is 1-indexed while C++ is 0-indexed
         }
 
@@ -730,7 +730,7 @@ static int getComponents(lua_State* L)
         for (int i = 0; i < argSize; i++)
         {
             TypeFunctionTypeId component = tfit->components[i];
-            allocTypeUserData(L, component->type);
+            allocTypeUserData_DEPRECATED(L, component->type);
             lua_rawseti(L, -2, i + 1); // Luau is 1-indexed while C++ is 0-indexed
         }
 
@@ -748,11 +748,11 @@ static int createNegation(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "types.negationof: expected 1 argument, but got %d", argumentCount);
 
-    TypeFunctionTypeId arg = getTypeUserData(L, 1);
+    TypeFunctionTypeId arg = getTypeUserData_DEPRECATED(L, 1);
     if (get<TypeFunctionTableType>(arg) || get<TypeFunctionFunctionType>(arg))
         luaL_error(L, "types.negationof: cannot perform negation on `%s` type", getTag(L, arg).c_str());
 
-    allocTypeUserData(L, TypeFunctionNegationType{arg});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionNegationType{arg});
 
     return 1;
 }
@@ -765,10 +765,10 @@ static int getNegatedValue(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.inner: expected 1 argument, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
 
     if (auto tfnt = get<TypeFunctionNegationType>(self); tfnt)
-        allocTypeUserData(L, tfnt->type->type);
+        allocTypeUserData_DEPRECATED(L, tfnt->type->type);
     else
         luaL_error(L, "type.inner: cannot call inner method on non-negation type: `%s` type", getTag(L, self).c_str());
 
@@ -790,7 +790,7 @@ static int createTable(lua_State* L)
         lua_pushnil(L);
         while (lua_next(L, 1) != 0)
         {
-            TypeFunctionTypeId key = getTypeUserData(L, -2);
+            TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, -2);
 
             auto tfst = get<TypeFunctionSingletonType>(key);
             if (!tfst)
@@ -805,20 +805,20 @@ static int createTable(lua_State* L)
                 lua_getfield(L, -1, "read");
                 std::optional<TypeFunctionTypeId> readTy;
                 if (!lua_isnil(L, -1))
-                    readTy = getTypeUserData(L, -1);
+                    readTy = getTypeUserData_DEPRECATED(L, -1);
                 lua_pop(L, 1);
 
                 lua_getfield(L, -1, "write");
                 std::optional<TypeFunctionTypeId> writeTy;
                 if (!lua_isnil(L, -1))
-                    writeTy = getTypeUserData(L, -1);
+                    writeTy = getTypeUserData_DEPRECATED(L, -1);
                 lua_pop(L, 1);
 
                 props[tfsst->value] = TypeFunctionProperty{readTy, writeTy};
             }
             else
             {
-                TypeFunctionTypeId value = getTypeUserData(L, -1);
+                TypeFunctionTypeId value = getTypeUserData_DEPRECATED(L, -1);
                 props[tfsst->value] = TypeFunctionProperty::rw(value);
             }
 
@@ -834,11 +834,11 @@ static int createTable(lua_State* L)
     {
         // Parse keyType and valueType
         lua_getfield(L, 2, "index");
-        TypeFunctionTypeId keyType = getTypeUserData(L, -1);
+        TypeFunctionTypeId keyType = getTypeUserData_DEPRECATED(L, -1);
         lua_pop(L, 1);
 
         lua_getfield(L, 2, "readresult");
-        TypeFunctionTypeId valueType = getTypeUserData(L, -1);
+        TypeFunctionTypeId valueType = getTypeUserData_DEPRECATED(L, -1);
         lua_pop(L, 1);
 
         indexer = TypeFunctionTableIndexer(keyType, valueType);
@@ -847,11 +847,11 @@ static int createTable(lua_State* L)
         luaL_typeerrorL(L, 2, "table");
 
     // Parse metatable
-    std::optional<TypeFunctionTypeId> metatable = optionalTypeUserData(L, 3);
+    std::optional<TypeFunctionTypeId> metatable = optionalTypeUserData_DEPRECATED(L, 3);
     if (metatable && !get<TypeFunctionTableType>(*metatable))
         luaL_error(L, "types.newtable: expected to be given a table type as a metatable, but got %s instead", getTag(L, *metatable).c_str());
 
-    allocTypeUserData(L, TypeFunctionTableType{std::move(props), indexer, metatable});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionTableType{std::move(props), indexer, metatable});
     return 1;
 }
 
@@ -863,7 +863,7 @@ static int setTableProp(lua_State* L)
     if (argumentCount < 2 || argumentCount > 3)
         luaL_error(L, "type.setproperty: expected 2-3 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = getMutable<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.setproperty: expected self to be a table, but got %s instead", getTag(L, self).c_str());
@@ -871,7 +871,7 @@ static int setTableProp(lua_State* L)
     if (self->frozen)
         luaL_error(L, "type.setproperty: cannot be called to mutate a frozen type, use `types.copy` to make a copy");
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
     auto tfst = get<TypeFunctionSingletonType>(key);
     if (!tfst)
         luaL_error(L, "type.setproperty: expected to be given a singleton type, but got %s instead", getTag(L, key).c_str());
@@ -886,7 +886,7 @@ static int setTableProp(lua_State* L)
         return 0;
     }
 
-    TypeFunctionTypeId value = getTypeUserData(L, 3);
+    TypeFunctionTypeId value = getTypeUserData_DEPRECATED(L, 3);
     tftt->props[tfsst->value] = TypeFunctionProperty::rw(value, value);
 
     return 0;
@@ -900,7 +900,7 @@ static int setReadTableProp(lua_State* L)
     if (argumentCount < 2 || argumentCount > 3)
         luaL_error(L, "type.setreadproperty: expected 2-3 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = getMutable<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.setreadproperty: expected self to be a table, but got %s instead", getTag(L, self).c_str());
@@ -908,7 +908,7 @@ static int setReadTableProp(lua_State* L)
     if (self->frozen)
         luaL_error(L, "type.setreadproperty: cannot be called to mutate a frozen type, use `types.copy` to make a copy");
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
     auto tfst = get<TypeFunctionSingletonType>(key);
     if (!tfst)
         luaL_error(L, "type.setreadproperty: expected to be given a singleton type, but got %s instead", getTag(L, key).c_str());
@@ -931,7 +931,7 @@ static int setReadTableProp(lua_State* L)
         return 0;
     }
 
-    TypeFunctionTypeId value = getTypeUserData(L, 3);
+    TypeFunctionTypeId value = getTypeUserData_DEPRECATED(L, 3);
     if (iter == tftt->props.end())
         tftt->props[tfsst->value] = TypeFunctionProperty::readonly(value);
     else
@@ -948,7 +948,7 @@ static int setWriteTableProp(lua_State* L)
     if (argumentCount < 2 || argumentCount > 3)
         luaL_error(L, "type.setwriteproperty: expected 2-3 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = getMutable<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.setwriteproperty: expected self to be a table, but got %s instead", getTag(L, self).c_str());
@@ -956,7 +956,7 @@ static int setWriteTableProp(lua_State* L)
     if (self->frozen)
         luaL_error(L, "type.setwriteproperty: cannot be called to mutate a frozen type, use `types.copy` to make a copy");
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
     auto tfst = get<TypeFunctionSingletonType>(key);
     if (!tfst)
         luaL_error(L, "type.setwriteproperty: expected to be given a singleton type, but got %s instead", getTag(L, key).c_str());
@@ -979,7 +979,7 @@ static int setWriteTableProp(lua_State* L)
         return 0;
     }
 
-    TypeFunctionTypeId value = getTypeUserData(L, 3);
+    TypeFunctionTypeId value = getTypeUserData_DEPRECATED(L, 3);
     if (iter == tftt->props.end())
         tftt->props[tfsst->value] = TypeFunctionProperty::writeonly(value);
     else
@@ -996,12 +996,12 @@ static int readTableProp(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "type.readproperty: expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = get<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.readproperty: expected self to be either a table, but got %s instead", getTag(L, self).c_str());
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
     auto tfst = get<TypeFunctionSingletonType>(key);
     if (!tfst)
         luaL_error(L, "type.readproperty: expected to be given a singleton type, but got %s instead", getTag(L, key).c_str());
@@ -1019,7 +1019,7 @@ static int readTableProp(lua_State* L)
 
     auto prop = tftt->props.at(tfsst->value);
     if (prop.readTy)
-        allocTypeUserData(L, (*prop.readTy)->type);
+        allocTypeUserData_DEPRECATED(L, (*prop.readTy)->type);
     else
         lua_pushnil(L);
 
@@ -1034,12 +1034,12 @@ static int writeTableProp(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "type.writeproperty: expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = get<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.writeproperty: expected self to be either a table, but got %s instead", getTag(L, self).c_str());
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
     auto tfst = get<TypeFunctionSingletonType>(key);
     if (!tfst)
         luaL_error(L, "type.writeproperty: expected to be given a singleton type, but got %s instead", getTag(L, key).c_str());
@@ -1057,7 +1057,7 @@ static int writeTableProp(lua_State* L)
 
     auto prop = tftt->props.at(tfsst->value);
     if (prop.writeTy)
-        allocTypeUserData(L, (*prop.writeTy)->type);
+        allocTypeUserData_DEPRECATED(L, (*prop.writeTy)->type);
     else
         lua_pushnil(L);
 
@@ -1072,7 +1072,7 @@ static int setTableIndexer(lua_State* L)
     if (argumentCount != 3)
         luaL_error(L, "type.setindexer: expected 3 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tftt = getMutable<TypeFunctionTableType>(self);
     if (!tftt)
         luaL_error(L, "type.setindexer: expected self to be either a table, but got %s instead", getTag(L, self).c_str());
@@ -1080,8 +1080,8 @@ static int setTableIndexer(lua_State* L)
     if (self->frozen)
         luaL_error(L, "type.setindexer: cannot be called to mutate a frozen type, use `types.copy` to make a copy");
 
-    TypeFunctionTypeId key = getTypeUserData(L, 2);
-    TypeFunctionTypeId value = getTypeUserData(L, 3);
+    TypeFunctionTypeId key = getTypeUserData_DEPRECATED(L, 2);
+    TypeFunctionTypeId value = getTypeUserData_DEPRECATED(L, 3);
 
     if (get<TypeFunctionNeverType>(key))
     {
@@ -1115,7 +1115,7 @@ static int setTableMetatable(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "type.setmetatable: expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
 
     auto tftt = getMutable<TypeFunctionTableType>(self);
     if (!tftt)
@@ -1124,7 +1124,7 @@ static int setTableMetatable(lua_State* L)
     if (self->frozen)
         luaL_error(L, "type.setmetatable: cannot be called to mutate a frozen type, use `types.copy` to make a copy");
 
-    TypeFunctionTypeId arg = getTypeUserData(L, 2);
+    TypeFunctionTypeId arg = getTypeUserData_DEPRECATED(L, 2);
     if (!get<TypeFunctionTableType>(arg))
     {
         luaL_error(L, "type.setmetatable: expected the argument to be a table, but got %s instead", getTag(L, arg).c_str());
@@ -1155,13 +1155,13 @@ static std::tuple<std::vector<TypeFunctionTypeId>, std::vector<TypeFunctionTypeP
                 break;
             }
 
-            TypeFunctionTypeId ty = getTypeUserData(L, -1);
+            TypeFunctionTypeId ty = getTypeUserData_DEPRECATED(L, -1);
 
             if (auto gty = get<TypeFunctionGenericType>(ty))
             {
                 if (gty->isPack)
                 {
-                    packs.push_back(allocateTypeFunctionTypePack(L, TypeFunctionGenericTypePack{gty->isNamed, gty->name}));
+                    packs.push_back(allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionGenericTypePack{gty->isNamed, gty->name}));
                 }
                 else
                 {
@@ -1191,7 +1191,7 @@ static std::tuple<std::vector<TypeFunctionTypeId>, std::vector<TypeFunctionTypeP
 
 static TypeFunctionTypePackId getTypePack(lua_State* L, int headIdx, int tailIdx)
 {
-    TypeFunctionTypePackId result = allocateTypeFunctionTypePack(L, TypeFunctionTypePack{});
+    TypeFunctionTypePackId result = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionTypePack{});
 
     std::vector<TypeFunctionTypeId> head;
 
@@ -1210,7 +1210,7 @@ static TypeFunctionTypePackId getTypePack(lua_State* L, int headIdx, int tailIdx
                 break;
             }
 
-            head.push_back(getTypeUserData(L, -1));
+            head.push_back(getTypeUserData_DEPRECATED(L, -1));
             lua_pop(L, 1);
         }
 
@@ -1219,23 +1219,23 @@ static TypeFunctionTypePackId getTypePack(lua_State* L, int headIdx, int tailIdx
 
     std::optional<TypeFunctionTypePackId> tail;
 
-    if (auto type = optionalTypeUserData(L, tailIdx))
+    if (auto type = optionalTypeUserData_DEPRECATED(L, tailIdx))
     {
         if (auto gty = get<TypeFunctionGenericType>(*type); gty && gty->isPack)
-            tail = allocateTypeFunctionTypePack(L, TypeFunctionGenericTypePack{gty->isNamed, gty->name});
+            tail = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionGenericTypePack{gty->isNamed, gty->name});
         else
-            tail = allocateTypeFunctionTypePack(L, TypeFunctionVariadicTypePack{*type});
+            tail = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionVariadicTypePack{*type});
     }
 
     if (head.size() == 0 && tail.has_value())
         result = *tail;
     else
-        result = allocateTypeFunctionTypePack(L, TypeFunctionTypePack{std::move(head), tail});
+        result = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionTypePack{std::move(head), tail});
 
     return result;
 }
 
-void pushTypePack(lua_State* L, TypeFunctionTypePackId tp)
+void pushTypePack_DEPRECATED(lua_State* L, TypeFunctionTypePackId tp)
 {
     if (auto tftp = get<TypeFunctionTypePack>(tp))
     {
@@ -1248,7 +1248,7 @@ void pushTypePack(lua_State* L, TypeFunctionTypePackId tp)
 
             for (auto el : tftp->head)
             {
-                allocTypeUserData(L, el->type);
+                allocTypeUserData_DEPRECATED(L, el->type);
                 lua_rawseti(L, -2, pos++);
             }
 
@@ -1258,9 +1258,9 @@ void pushTypePack(lua_State* L, TypeFunctionTypePackId tp)
         if (tftp->tail.has_value())
         {
             if (auto tfvp = get<TypeFunctionVariadicTypePack>(*tftp->tail))
-                allocTypeUserData(L, tfvp->type->type);
+                allocTypeUserData_DEPRECATED(L, tfvp->type->type);
             else if (auto tfgp = get<TypeFunctionGenericTypePack>(*tftp->tail))
-                allocTypeUserData(L, TypeFunctionGenericType{tfgp->isNamed, true, tfgp->name});
+                allocTypeUserData_DEPRECATED(L, TypeFunctionGenericType{tfgp->isNamed, true, tfgp->name});
             else
                 luaL_error(L, "unsupported type pack type");
 
@@ -1271,14 +1271,14 @@ void pushTypePack(lua_State* L, TypeFunctionTypePackId tp)
     {
         lua_createtable(L, 0, 1);
 
-        allocTypeUserData(L, tfvp->type->type);
+        allocTypeUserData_DEPRECATED(L, tfvp->type->type);
         lua_setfield(L, -2, "tail");
     }
     else if (auto tfgp = get<TypeFunctionGenericTypePack>(tp))
     {
         lua_createtable(L, 0, 1);
 
-        allocTypeUserData(L, TypeFunctionGenericType{tfgp->isNamed, true, tfgp->name});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionGenericType{tfgp->isNamed, true, tfgp->name});
         lua_setfield(L, -2, "tail");
     }
     else
@@ -1312,7 +1312,7 @@ static int createFunction(lua_State* L)
     }
     else
     {
-        argTypes = allocateTypeFunctionTypePack(L, TypeFunctionTypePack{});
+        argTypes = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionTypePack{});
     }
 
     TypeFunctionTypePackId retTypes = nullptr;
@@ -1332,12 +1332,12 @@ static int createFunction(lua_State* L)
     }
     else
     {
-        retTypes = allocateTypeFunctionTypePack(L, TypeFunctionTypePack{});
+        retTypes = allocateTypeFunctionTypePack_DEPRECATED(L, TypeFunctionTypePack{});
     }
 
     auto [genericTypes, genericPacks] = getGenerics(L, 3, "types.newfunction");
 
-    allocTypeUserData(L, TypeFunctionFunctionType{std::move(genericTypes), std::move(genericPacks), argTypes, retTypes});
+    allocTypeUserData_DEPRECATED(L, TypeFunctionFunctionType{std::move(genericTypes), std::move(genericPacks), argTypes, retTypes});
 
     return 1;
 }
@@ -1350,7 +1350,7 @@ static int setFunctionParameters(lua_State* L)
     if (argumentCount > 3 || argumentCount < 1)
         luaL_error(L, "type.setparameters: expected 1-3, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = getMutable<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.setparameters: expected self to be a function, but got %s instead", getTag(L, self).c_str());
@@ -1371,12 +1371,12 @@ static int getFunctionParameters(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.parameters: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = get<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.parameters: expected self to be a function, but got %s instead", getTag(L, self).c_str());
 
-    pushTypePack(L, tfft->argTypes);
+    pushTypePack_DEPRECATED(L, tfft->argTypes);
 
     return 1;
 }
@@ -1389,7 +1389,7 @@ static int setFunctionReturns(lua_State* L)
     if (argumentCount < 2 || argumentCount > 3)
         luaL_error(L, "type.setreturns: expected 1-3 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = getMutable<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.setreturns: expected self to be a function, but got %s instead", getTag(L, self).c_str());
@@ -1410,12 +1410,12 @@ static int getFunctionReturns(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.returns: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = get<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.returns: expected self to be a function, but got %s instead", getTag(L, self).c_str());
 
-    pushTypePack(L, tfft->retTypes);
+    pushTypePack_DEPRECATED(L, tfft->retTypes);
 
     return 1;
 }
@@ -1423,7 +1423,7 @@ static int getFunctionReturns(lua_State* L)
 // Luau: `self:setgenerics(generics: {type}?)`
 static int setFunctionGenerics(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = getMutable<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.setgenerics: expected self to be a function, but got %s instead", getTag(L, self).c_str());
@@ -1447,7 +1447,7 @@ static int setFunctionGenerics(lua_State* L)
 // Luau: `self:generics() -> {type}`
 static int getFunctionGenerics(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfft = get<TypeFunctionFunctionType>(self);
     if (!tfft)
         luaL_error(L, "type.generics: expected self to be a function, but got %s instead", getTag(L, self).c_str());
@@ -1458,7 +1458,7 @@ static int getFunctionGenerics(lua_State* L)
 
     for (const auto& el : tfft->generics)
     {
-        allocTypeUserData(L, el->type);
+        allocTypeUserData_DEPRECATED(L, el->type);
         lua_rawseti(L, -2, pos++);
     }
 
@@ -1466,7 +1466,7 @@ static int getFunctionGenerics(lua_State* L)
     {
         auto gty = get<TypeFunctionGenericTypePack>(el);
         LUAU_ASSERT(gty);
-        allocTypeUserData(L, TypeFunctionGenericType{gty->isNamed, true, gty->name});
+        allocTypeUserData_DEPRECATED(L, TypeFunctionGenericType{gty->isNamed, true, gty->name});
         lua_rawseti(L, -2, pos++);
     }
 
@@ -1481,7 +1481,7 @@ static int getReadParent(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.parent: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfct = get<TypeFunctionExternType>(self);
     if (!tfct)
         luaL_error(L, "type.parent: expected self to be a class, but got %s instead", getTag(L, self).c_str());
@@ -1490,7 +1490,7 @@ static int getReadParent(lua_State* L)
     if (!tfct->readParent)
         lua_pushnil(L);
     else
-        allocTypeUserData(L, (*tfct->readParent)->type);
+        allocTypeUserData_DEPRECATED(L, (*tfct->readParent)->type);
 
     return 1;
 }
@@ -1503,7 +1503,7 @@ static int getWriteParent(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.parent: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfct = get<TypeFunctionExternType>(self);
     if (!tfct)
         luaL_error(L, "type.parent: expected self to be a class, but got %s instead", getTag(L, self).c_str());
@@ -1512,7 +1512,7 @@ static int getWriteParent(lua_State* L)
     if (!tfct->writeParent)
         lua_pushnil(L);
     else
-        allocTypeUserData(L, (*tfct->writeParent)->type);
+        allocTypeUserData_DEPRECATED(L, (*tfct->writeParent)->type);
 
     return 1;
 }
@@ -1521,7 +1521,7 @@ static int getWriteParent(lua_State* L)
 // Returns the name of the generic or 'nil' if the generic is unnamed
 static int getGenericName(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfgt = get<TypeFunctionGenericType>(self);
     if (!tfgt)
         luaL_error(L, "type.name: expected self to be a generic, but got %s instead", getTag(L, self).c_str());
@@ -1538,7 +1538,7 @@ static int getGenericName(lua_State* L)
 // Returns true if the generic is a pack
 static int getGenericIsPack(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     auto tfgt = get<TypeFunctionGenericType>(self);
     if (!tfgt)
         luaL_error(L, "type.ispack: expected self to be a generic, but got %s instead", getTag(L, self).c_str());
@@ -1555,13 +1555,13 @@ static int getProps(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.properties: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tftt = get<TypeFunctionTableType>(self))
     {
         lua_createtable(L, int(tftt->props.size()), 0);
         for (auto& [name, prop] : tftt->props)
         {
-            allocTypeUserData(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{name}});
+            allocTypeUserData_DEPRECATED(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{name}});
 
             int size = 0;
             if (prop.readTy)
@@ -1572,13 +1572,13 @@ static int getProps(lua_State* L)
             lua_createtable(L, 0, size);
             if (prop.readTy)
             {
-                allocTypeUserData(L, (*prop.readTy)->type);
+                allocTypeUserData_DEPRECATED(L, (*prop.readTy)->type);
                 lua_setfield(L, -2, "read");
             }
 
             if (prop.writeTy)
             {
-                allocTypeUserData(L, (*prop.writeTy)->type);
+                allocTypeUserData_DEPRECATED(L, (*prop.writeTy)->type);
                 lua_setfield(L, -2, "write");
             }
 
@@ -1593,7 +1593,7 @@ static int getProps(lua_State* L)
         lua_createtable(L, int(tfct->props.size()), 0);
         for (auto& [name, prop] : tfct->props)
         {
-            allocTypeUserData(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{name}});
+            allocTypeUserData_DEPRECATED(L, TypeFunctionSingletonType{TypeFunctionStringSingleton{name}});
 
             int size = 0;
             if (prop.readTy)
@@ -1604,13 +1604,13 @@ static int getProps(lua_State* L)
             lua_createtable(L, 0, size);
             if (prop.readTy)
             {
-                allocTypeUserData(L, (*prop.readTy)->type);
+                allocTypeUserData_DEPRECATED(L, (*prop.readTy)->type);
                 lua_setfield(L, -2, "read");
             }
 
             if (prop.writeTy)
             {
-                allocTypeUserData(L, (*prop.writeTy)->type);
+                allocTypeUserData_DEPRECATED(L, (*prop.writeTy)->type);
                 lua_setfield(L, -2, "write");
             }
 
@@ -1631,7 +1631,7 @@ static int getIndexer(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.indexer: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tftt = get<TypeFunctionTableType>(self))
     {
         // if the indexer does not exist, we should return nil
@@ -1640,11 +1640,11 @@ static int getIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 3);
-            allocTypeUserData(L, tftt->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tftt->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->valueType->type);
             lua_setfield(L, -2, "readresult");
-            allocTypeUserData(L, tftt->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->valueType->type);
             lua_setfield(L, -2, "writeresult");
         }
 
@@ -1659,11 +1659,11 @@ static int getIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 3);
-            allocTypeUserData(L, tfct->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tfct->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->valueType->type);
             lua_setfield(L, -2, "readresult");
-            allocTypeUserData(L, tfct->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->valueType->type);
             lua_setfield(L, -2, "writeresult");
         }
 
@@ -1681,7 +1681,7 @@ static int getReadIndexer(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.readindexer: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tftt = get<TypeFunctionTableType>(self))
     {
         // if the indexer does not exist, we should return nil
@@ -1690,9 +1690,9 @@ static int getReadIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 2);
-            allocTypeUserData(L, tftt->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tftt->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->valueType->type);
             lua_setfield(L, -2, "result");
         }
 
@@ -1707,9 +1707,9 @@ static int getReadIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 2);
-            allocTypeUserData(L, tfct->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tfct->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->valueType->type);
             lua_setfield(L, -2, "result");
         }
 
@@ -1727,7 +1727,7 @@ static int getWriteIndexer(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.writeindexer: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tftt = get<TypeFunctionTableType>(self))
     {
         // if the indexer does not exist, we should return nil
@@ -1736,9 +1736,9 @@ static int getWriteIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 2);
-            allocTypeUserData(L, tftt->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tftt->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tftt->indexer->valueType->type);
             lua_setfield(L, -2, "result");
         }
 
@@ -1753,9 +1753,9 @@ static int getWriteIndexer(lua_State* L)
         else
         {
             lua_createtable(L, 0, 2);
-            allocTypeUserData(L, tfct->indexer->keyType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->keyType->type);
             lua_setfield(L, -2, "index");
-            allocTypeUserData(L, tfct->indexer->valueType->type);
+            allocTypeUserData_DEPRECATED(L, tfct->indexer->valueType->type);
             lua_setfield(L, -2, "result");
         }
 
@@ -1773,14 +1773,14 @@ static int getMetatable(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "type.metatable: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     if (auto tfmt = get<TypeFunctionTableType>(self))
     {
         // if the metatable does not exist, we should return nil
         if (!tfmt->metatable.has_value())
             lua_pushnil(L);
         else
-            allocTypeUserData(L, (*tfmt->metatable)->type);
+            allocTypeUserData_DEPRECATED(L, (*tfmt->metatable)->type);
 
         return 1;
     }
@@ -1791,7 +1791,7 @@ static int getMetatable(lua_State* L)
         if (!tfct->metatable.has_value())
             lua_pushnil(L);
         else
-            allocTypeUserData(L, (*tfct->metatable)->type);
+            allocTypeUserData_DEPRECATED(L, (*tfct->metatable)->type);
 
         return 1;
     }
@@ -1807,7 +1807,7 @@ static int checkTag(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "type.is: expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     std::string arg = luaL_checkstring(L, 2);
 
     lua_pushboolean(L, getTag(L, self) == arg);
@@ -1822,17 +1822,17 @@ static int isSubtypeOf(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "type.issubtypeof: expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
-    TypeFunctionTypeId arg = getTypeUserData(L, 2);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
+    TypeFunctionTypeId arg = getTypeUserData_DEPRECATED(L, 2);
 
-    TypeFunctionRuntimeBuilderState* runtimeBuilder = Luau::getTypeFunctionRuntime(L)->runtimeBuilder;
+    TypeFunctionRuntimeBuilderState* runtimeBuilder = Luau::getTypeFunctionRuntime_DEPRECATED(L)->runtimeBuilder;
     NotNull<TypeFunctionContext> ctx = runtimeBuilder->ctx;
 
-    TypeId subTy = Luau::deserialize(self, runtimeBuilder);
+    TypeId subTy = Luau::deserialize_DEPRECATED(self, runtimeBuilder);
     if (!runtimeBuilder->errors.empty())
         luaL_error(L, "failed to deserialize the self type");
 
-    TypeId superTy = Luau::deserialize(arg, runtimeBuilder);
+    TypeId superTy = Luau::deserialize_DEPRECATED(arg, runtimeBuilder);
     if (!runtimeBuilder->errors.empty())
         luaL_error(L, "failed to deserialize the argument type");
 
@@ -1852,14 +1852,14 @@ static int deepCopy(lua_State* L)
     if (argumentCount != 1)
         luaL_error(L, "types.copy: expected 1 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId arg = getTypeUserData(L, 1);
+    TypeFunctionTypeId arg = getTypeUserData_DEPRECATED(L, 1);
 
-    TypeFunctionTypeId copy = deepClone(NotNull{getTypeFunctionRuntime(L)}, arg);
+    TypeFunctionTypeId copy = deepClone(NotNull{getTypeFunctionRuntime_DEPRECATED(L)}, arg);
 
     if (!copy)
         luaL_error(L, "types.copy: complexity limit reached during type copy");
 
-    allocTypeUserData(L, copy->type);
+    allocTypeUserData_DEPRECATED(L, copy->type);
     return 1;
 }
 
@@ -1871,8 +1871,8 @@ static int isEqualToType(lua_State* L)
     if (argumentCount != 2)
         luaL_error(L, "expected 2 arguments, but got %d", argumentCount);
 
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
-    TypeFunctionTypeId arg = getTypeUserData(L, 2);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
+    TypeFunctionTypeId arg = getTypeUserData_DEPRECATED(L, 2);
 
     lua_pushboolean(L, *self == *arg);
     return 1;
@@ -1882,10 +1882,10 @@ static int isEqualToType(lua_State* L)
 // or other cases where the `__tostring` metamethod is invoked
 static int typeToString(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
 
-    TypeFunctionRuntimeBuilderState* runtimeBuilder = Luau::getTypeFunctionRuntime(L)->runtimeBuilder;
-    TypeId selfTy = Luau::deserialize(self, runtimeBuilder);
+    TypeFunctionRuntimeBuilderState* runtimeBuilder = Luau::getTypeFunctionRuntime_DEPRECATED(L)->runtimeBuilder;
+    TypeId selfTy = Luau::deserialize_DEPRECATED(self, runtimeBuilder);
     if (!runtimeBuilder->errors.empty())
         luaL_error(L, "failed to deserialize the self type");
 
@@ -1895,7 +1895,7 @@ static int typeToString(lua_State* L)
     return 1;
 }
 
-void registerTypesLibrary(lua_State* L)
+void registerTypesLibrary_DEPRECATED(lua_State* L)
 {
     luaL_Reg fields[] = {
         {"unknown", createUnknown},
@@ -1937,7 +1937,7 @@ void registerTypesLibrary(lua_State* L)
 
 static int typeUserdataIndex(lua_State* L)
 {
-    TypeFunctionTypeId self = getTypeUserData(L, 1);
+    TypeFunctionTypeId self = getTypeUserData_DEPRECATED(L, 1);
     const char* field = luaL_checkstring(L, 2);
 
     if (strcmp(field, "tag") == 0)
@@ -1951,7 +1951,7 @@ static int typeUserdataIndex(lua_State* L)
     return 1;
 }
 
-void registerTypeUserData(lua_State* L)
+void registerTypeUserData_DEPRECATED(lua_State* L)
 {
     luaL_Reg typeUserdataMethods[] = {
         {"is", checkTag},
@@ -2059,7 +2059,7 @@ static int print(lua_State* L)
         lua_pop(L, 1);
     }
 
-    auto ctx = getTypeFunctionRuntime(L);
+    auto ctx = getTypeFunctionRuntime_DEPRECATED(L);
 
     ctx->messages.push_back(std::move(result));
 
@@ -2067,7 +2067,7 @@ static int print(lua_State* L)
 }
 
 // Add libraries / globals for type function environment
-void setTypeFunctionEnvironment(lua_State* L)
+void setTypeFunctionEnvironment_DEPRECATED(lua_State* L)
 {
     // Register math library
     luaopen_math(L);
@@ -2109,7 +2109,7 @@ void setTypeFunctionEnvironment(lua_State* L)
     lua_setglobal(L, "print");
 }
 
-void resetTypeFunctionState(lua_State* L)
+void resetTypeFunctionState_DEPRECATED(lua_State* L)
 {
     lua_getglobal(L, "math");
     lua_getfield(L, -1, "randomseed");

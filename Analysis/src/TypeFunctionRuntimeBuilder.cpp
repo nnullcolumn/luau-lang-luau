@@ -1057,22 +1057,22 @@ private:
     }
 };
 
-TypeFunctionTypeId serialize(TypeId ty, TypeFunctionRuntimeBuilderState* state)
+TypeFunctionTypeId serialize_DEPRECATED(TypeId ty, TypeFunctionRuntimeBuilderState* state)
 {
     return TypeFunctionSerializer(state).serialize(ty);
 }
 
-TypeFunctionTypePackId serialize(TypePackId tp, TypeFunctionRuntimeBuilderState* state)
+TypeFunctionTypePackId serialize_DEPRECATED(TypePackId tp, TypeFunctionRuntimeBuilderState* state)
 {
     return TypeFunctionSerializer(state).serialize(tp);
 }
 
-TypeId deserialize(TypeFunctionTypeId ty, TypeFunctionRuntimeBuilderState* state)
+TypeId deserialize_DEPRECATED(TypeFunctionTypeId ty, TypeFunctionRuntimeBuilderState* state)
 {
     return TypeFunctionDeserializer(state).deserialize(ty);
 }
 
-TypePackId deserialize(TypeFunctionTypePackId tp, TypeFunctionRuntimeBuilderState* state)
+TypePackId deserialize_DEPRECATED(TypeFunctionTypePackId tp, TypeFunctionRuntimeBuilderState* state)
 {
     return TypeFunctionDeserializer(state).deserialize(tp);
 }

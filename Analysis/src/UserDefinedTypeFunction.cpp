@@ -96,7 +96,7 @@ static int evaluateTypeAliasCall(lua_State* L)
 {
     TypeFun* tf = static_cast<TypeFun*>(lua_tolightuserdata(L, lua_upvalueindex(1)));
 
-    TypeFunctionRuntime* runtime = getTypeFunctionRuntime(L);
+    TypeFunctionRuntime* runtime = getTypeFunctionRuntime_DEPRECATED(L);
     TypeFunctionRuntimeBuilderState* runtimeBuilder = runtime->runtimeBuilder;
 
     ApplyTypeFunction applyTypeFunction{runtimeBuilder->ctx->arena};
@@ -106,8 +106,8 @@ static int evaluateTypeAliasCall(lua_State* L)
 
     for (int i = 0; i < argumentCount; i++)
     {
-        TypeFunctionTypeId tfty = getTypeUserData(L, i + 1);
-        TypeId ty = deserialize(tfty, runtimeBuilder);
+        TypeFunctionTypeId tfty = getTypeUserData_DEPRECATED(L, i + 1);
+        TypeId ty = deserialize_DEPRECATED(tfty, runtimeBuilder);
 
         if (!runtimeBuilder->errors.empty())
             luaL_error(L, "failed to deserialize type at argument %d", i + 1);
@@ -174,7 +174,7 @@ static int evaluateTypeAliasCall(lua_State* L)
     if (!result.errors.empty())
         luaL_error(L, "failed to reduce type function with: %s", toString(result.errors.front()).c_str());
 
-    TypeFunctionTypeId serializedTy = serialize(follow(target), runtimeBuilder);
+    TypeFunctionTypeId serializedTy = serialize_DEPRECATED(follow(target), runtimeBuilder);
 
     if (!runtimeBuilder->errors.empty())
         luaL_error(L, "%s", toString(runtimeBuilder->errors.front()).c_str());
@@ -185,7 +185,7 @@ static int evaluateTypeAliasCall(lua_State* L)
     FreezeTypeFunctionTypes freezer{};
     freezer.run(serializedTy);
 
-    allocTypeUserData(L, serializedTy->type, /* frozen */ true);
+    allocTypeUserData_DEPRECATED(L, serializedTy->type, /* frozen */ true);
     return 1;
 }
 
@@ -311,7 +311,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
                     // This is checked at the top of the function, and should still be true.
                     LUAU_ASSERT(!isPending(ty, ctx->solver));
 
-                    TypeFunctionTypeId serializedTy = serialize(ty, runtimeBuilder.get());
+                    TypeFunctionTypeId serializedTy = serialize_DEPRECATED(ty, runtimeBuilder.get());
 
                     // Only register aliases that are representable in type environment
                     if (serializedTy && runtimeBuilder->errors.empty())
@@ -319,7 +319,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
                         FreezeTypeFunctionTypes freezer{};
                         freezer.run(serializedTy);
 
-                        allocTypeUserData(L, serializedTy->type, /* frozen */ true);
+                        allocTypeUserData_DEPRECATED(L, serializedTy->type, /* frozen */ true);
                         lua_setfield(L, -2, name.c_str());
                     }
                 }
@@ -346,7 +346,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
         return {std::nullopt, Reduction::Erroneous, {}, {}};
     }
 
-    resetTypeFunctionState(L);
+    resetTypeFunctionState_DEPRECATED(L);
 
     // If something in our environment failed to serialize, return an error.
     if (!runtimeBuilder->errors.empty())
@@ -359,7 +359,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
         // This is checked at the top of the function, and should still be true.
         LUAU_ASSERT(!isPending(ty, ctx->solver));
 
-        TypeFunctionTypeId serializedTy = serialize(ty, runtimeBuilder.get());
+        TypeFunctionTypeId serializedTy = serialize_DEPRECATED(ty, runtimeBuilder.get());
 
         // Check if there were any more errors while serializing.
         if (!runtimeBuilder->errors.empty())
@@ -368,7 +368,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
         if (!serializedTy)
             return {std::nullopt, Reduction::Erroneous, {}, {}, "Complexity limit reached when passing a type to a type function"};
 
-        allocTypeUserData(L, serializedTy->type);
+        allocTypeUserData_DEPRECATED(L, serializedTy->type);
     }
 
 
@@ -389,7 +389,7 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
         return {std::nullopt, Reduction::Erroneous, {}, {}, toString(*error), ctx->typeFunctionRuntime->messages};
 
     // If the return value is not a type userdata, return with error message
-    if (!isTypeUserData(L, 1))
+    if (!isTypeUserData_DEPRECATED(L, 1))
     {
         return {
             std::nullopt,
@@ -401,12 +401,12 @@ TypeFunctionReductionResult<TypeId> userDefinedTypeFunction(
         };
     }
 
-    TypeFunctionTypeId retTypeFunctionTypeId = getTypeUserData(L, 1);
+    TypeFunctionTypeId retTypeFunctionTypeId = getTypeUserData_DEPRECATED(L, 1);
 
     // No errors should be present here since we should've returned already if any were raised during serialization.
     LUAU_ASSERT(runtimeBuilder->errors.empty());
 
-    TypeId retTypeId = deserialize(retTypeFunctionTypeId, runtimeBuilder.get());
+    TypeId retTypeId = deserialize_DEPRECATED(retTypeFunctionTypeId, runtimeBuilder.get());
 
     // At least 1 error occurred while deserializing
     if (!runtimeBuilder->errors.empty())

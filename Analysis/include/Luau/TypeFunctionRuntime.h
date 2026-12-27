@@ -290,6 +290,9 @@ T* getMutable(TypeFunctionTypeId tv)
     return tv ? Luau::get_if<T>(&const_cast<TypeFunctionType*>(tv)->type) : nullptr;
 }
 
+// TODO(LuauTypeFunctionSerializerFreeRuntime): deprecate original
+// type function runtime and related classes. gonna leave it alone
+// until PR is finalized.
 struct TypeFunctionRuntime
 {
     TypeFunctionRuntime(NotNull<InternalErrorReporter> ice, NotNull<TypeCheckLimits> limits);
@@ -334,25 +337,25 @@ private:
 std::optional<std::string> checkResultForError_DEPRECATED(lua_State* L, const char* typeFunctionName, int luaResult);
 std::optional<TypeFunctionError> checkResultForError(lua_State* L, const char* typeFunctionName, int luaResult);
 
-TypeFunctionRuntime* getTypeFunctionRuntime(lua_State* L);
+TypeFunctionRuntime* getTypeFunctionRuntime_DEPRECATED(lua_State* L);
 
-TypeFunctionType* allocateTypeFunctionType(lua_State* L, TypeFunctionTypeVariant type);
-TypeFunctionTypePackVar* allocateTypeFunctionTypePack(lua_State* L, TypeFunctionTypePackVariant type);
+TypeFunctionType* allocateTypeFunctionType_DEPRECATED(lua_State* L, TypeFunctionTypeVariant type);
+TypeFunctionTypePackVar* allocateTypeFunctionTypePack_DEPRECATED(lua_State* L, TypeFunctionTypePackVariant type);
 
-void pushType(lua_State* L, TypeFunctionTypeId type);
-void pushTypePack(lua_State* L, TypeFunctionTypePackId tp);
+void pushType_DEPRECATED(lua_State* L, TypeFunctionTypeId type);
+void pushTypePack_DEPRECATED(lua_State* L, TypeFunctionTypePackId tp);
 
-void allocTypeUserData(lua_State* L, TypeFunctionTypeVariant type, bool frozen = false);
+void allocTypeUserData_DEPRECATED(lua_State* L, TypeFunctionTypeVariant type, bool frozen = false);
 
-bool isTypeUserData(lua_State* L, int idx);
-TypeFunctionTypeId getTypeUserData(lua_State* L, int idx);
-std::optional<TypeFunctionTypeId> optionalTypeUserData(lua_State* L, int idx);
+bool isTypeUserData_DEPRECATED(lua_State* L, int idx);
+TypeFunctionTypeId getTypeUserData_DEPRECATED(lua_State* L, int idx);
+std::optional<TypeFunctionTypeId> optionalTypeUserData_DEPRECATED(lua_State* L, int idx);
 
-void registerTypesLibrary(lua_State* L);
-void registerTypeUserData(lua_State* L);
+void registerTypesLibrary_DEPRECATED(lua_State* L);
+void registerTypeUserData_DEPRECATED(lua_State* L);
 
-void setTypeFunctionEnvironment(lua_State* L);
+void setTypeFunctionEnvironment_DEPRECATED(lua_State* L);
 
-void resetTypeFunctionState(lua_State* L);
+void resetTypeFunctionState_DEPRECATED(lua_State* L);
 
 } // namespace Luau
